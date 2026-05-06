@@ -23,7 +23,7 @@ parts:
   openssl:
     plugin: nil
     stage-packages:
-      - openssl-fips-module-3
+      # - openssl-fips-module-3
       - openssl
 
   controller:
@@ -32,11 +32,13 @@ parts:
     source: https://github.com/metallb/metallb
     source-tag: v0.14.9
     source-depth: 1
+    patches:
+      - patches/0001-L2Status-controller-refactor-to-leader-node-manages-.patch
     override-build: |
       # Note(ben): Override go.mod required Go version to 1.24
       # since there is a bug in go-snap 1.22 and 1.23 FIPS that
       # causes the build to not be fips compliant.
-      snap refresh go --channel 1.24-fips/stable
+      snap install go --channel 1.24-fips/stable --classic
 
       GIT_COMMIT=`git rev-parse HEAD`
       # We'll use the tag name.
